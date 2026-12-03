@@ -1,5 +1,6 @@
 
 from ollama import chat
+from monitoring import monitor_agent
 
 
 MODEL_CONFIG = {
@@ -19,14 +20,21 @@ def get_model(agent_name):
 def ask_agent(agent_name, system_prompt, question):
     model = get_model(agent_name)
 
-    response = chat(
-        model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": question}
-        ],
-        options={"temperature": 0},
-        think=False
-    )
+    def call_model():
+        response = chat(
+            model=model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": question}
+            ],
+            options={"temperature": 0},
+            think=False
+        )
 
-    return response.message.content
+        return response.message.content
+
+    return monitor_agent(
+        agent_name,
+        model,
+        call_model
+    )

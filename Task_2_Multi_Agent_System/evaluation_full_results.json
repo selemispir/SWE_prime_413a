@@ -1,0 +1,72 @@
+[
+    {
+        "test_id": 1,
+        "question": "What is a variable in Python?",
+        "completed": true,
+        "accepted": true,
+        "revised": true,
+        "first_attempt_passed": false,
+        "keyword_coverage": 100.0,
+        "while_logic_result": null,
+        "while_logic_feedback": "Not a while-loop question.",
+        "final_answer": "**Variable in Python**\n======================\n\nA variable in Python is a name that refers to a value. It is used to store data temporarily in your program.\n\n**Creating Variables**\n---------------------\n\nYou can create variables in Python using the assignment operator (=). Here are some examples:\n\n```python\nx = 10  # Assigns the integer 10 to the variable x\ny = \"Hello\"  # Assigns the string \"Hello\" to the variable y\nz = True  # Assigns the boolean value True to the variable z\n```\n\n**Variable Types**\n-------------------\n\nPython variables can be of different types, including:\n\n* Integers (int): whole numbers, e.g., 10\n* Strings (str): sequences of characters, e.g., \"Hello\"\n* Boolean values (bool): true or false values, e.g., True\n* Lists (list): ordered collections of values, e.g., [1, 2, 3]\n* Tuples (tuple): ordered, immutable collections of values, e.g., (1, 2, 3)\n\n**Variable Naming**\n-------------------\n\nWhen naming a variable, it's essential to use a valid Python identifier. Python does not allow names that start with a digit, are all uppercase, or contain certain special characters. For example, the name `1x` is not allowed.\n\n**Example**\n-----------\n\nHere's an example that demonstrates how to create variables and use them:\n\n```python\nx = 10  # Assigns the integer 10 to the variable x\ny = \"Hello\"  # Assigns the string \"Hello\" to the variable y\nz = True  # Assigns the boolean value True to the variable z\n\nprint(x)  # Output: 10\nprint(y)  # Output: Hello\nprint(z)  # Output: True\n```\n\n**Best Practices**\n------------------\n\n* Use descriptive variable names to make your code easier to understand.\n* Avoid using reserved words as variable names.\n* Use comments to explain the purpose of your code.\n\nBy following these guidelines, you can write efficient and effective Python code.",
+        "last_feedback": "Verifier feedback: PASS\n\nNames feedback: No forbidden names found in the question.\nTopic feedback: Requested topics are mentioned.\nQuality feedback: No structural problems detected.\nLogic feedback: Not a while-loop question.",
+        "duration_seconds": 5.7
+    },
+    {
+        "test_id": 2,
+        "question": "What is a for loop in Python?",
+        "completed": true,
+        "accepted": true,
+        "revised": true,
+        "first_attempt_passed": false,
+        "keyword_coverage": 100.0,
+        "while_logic_result": null,
+        "while_logic_feedback": "Not a while-loop question.",
+        "final_answer": "**A for Loop in Python**\n\nA for loop in Python is a control flow statement that allows you to iterate over a sequence (such as a list, string, or range) and execute a block of code for each element in the sequence.\n\n**Example:**\n\n```python\nfor i in range(5):\n    print(i)\n```\n\nThis example uses a for loop to print numbers from 0 to 4. The `range(5)` function generates a sequence of numbers starting from 0 up to 4, and the loop runs once for each number in the sequence. This demonstrates how a for loop can be used to iterate over a predetermined set of values.\n\n**How It Works:**\n\n1. The `range(5)` function generates a sequence of numbers from 0 to 4.\n2. The `for` loop iterates over this sequence.\n3. For each number in the sequence, the code inside the loop is executed.\n4. The code prints the number to the console.\n\n**When to Use:**\n\nA for loop is useful when you need to iterate over a sequence of values and perform an action for each value. It's commonly used in loops, such as counting, sorting, and searching.",
+        "last_feedback": "Verifier feedback: PASS\n\nNames feedback: No forbidden names found in the question.\nTopic feedback: Requested topics are mentioned.\nQuality feedback: No structural problems detected.\nLogic feedback: Not a while-loop question.",
+        "duration_seconds": 3.28
+    },
+    {
+        "test_id": 3,
+        "question": "What is a while loop in Python?",
+        "completed": true,
+        "accepted": true,
+        "revised": false,
+        "first_attempt_passed": true,
+        "keyword_coverage": 100.0,
+        "while_logic_result": null,
+        "while_logic_feedback": "No supported condition claims found.",
+        "final_answer": "**Title:** What is a while loop in Python?\n\n**Explanation:**\nA while loop in Python is a control flow statement that allows code to repeat a certain number of times based on a condition. It executes a block of code as long as the condition is true. This means that the loop will continue to run until the condition becomes false.\n\n**Python Example:**\n```python\n# Example: Print numbers from 1 to 5\nnumber = 1\nwhile number <= 5:\n    print(number)\n    number += 1\n```\n\n**How It Works:**\n1. The loop starts with the initial value of `number` set to 1.\n2. The condition `number <= 5` is checked.\n3. Since `number` is less than or equal to 5, the condition is true.\n4. The code inside the loop (print `number` and increment `number`) is executed.\n5. The loop repeats step 2-4 until the condition becomes false (i.e., `number` > 5).\n6. The loop ends when the condition is false, and the code inside the loop is executed one last time.\n\n**Why Use a While Loop?**\nWhile loops are useful when you don't know in advance how many times the loop should run. They provide a flexible way to repeat code based on a condition, making it easier to write efficient and effective code.",
+        "last_feedback": "Verifier feedback: PASS\n\nNames feedback: No forbidden names found in the question.\nTopic feedback: Requested topics are mentioned.\nQuality feedback: No structural problems detected.\nLogic feedback: No supported condition claims found.",
+        "duration_seconds": 3.36
+    },
+    {
+        "test_id": 4,
+        "question": "What is a function in Python?",
+        "completed": true,
+        "accepted": true,
+        "revised": true,
+        "first_attempt_passed": false,
+        "keyword_coverage": 100.0,
+        "while_logic_result": null,
+        "while_logic_feedback": "Not a while-loop question.",
+        "final_answer": "**A Function in Python**\n\nA function in Python is a block of organized code that performs a specific task. It allows you to reuse code and make your programs more modular and easier to understand.\n\n**Example: A Simple Function**\n\nHere's an example of a simple function that adds two numbers:\n```python\ndef add_numbers(a, b):\n    return a + b\n```\nThis function takes two parameters, `a` and `b`, and returns their sum. You can call this function with any two numbers and it will return the result.\n\n**How It Works**\n\nWhen you call the `add_numbers` function, it executes the code inside the function. The code inside the function is executed in the order it is written, and the results are returned as a value.\n\nFor example:\n```python\nresult = add_numbers(2, 3)\nprint(result)  # Output: 5\n```\nIn this example, the `add_numbers` function is called with the arguments `2` and `3`. The function executes the code inside the function, which adds `2` and `3` together and returns the result `5`. The result is then printed to the console.\n\n**When to Use Functions**\n\nFunctions are useful for performing tasks like calculating sums, multiplying numbers, or processing data. They help to break down complex tasks into smaller, more manageable pieces, making it easier to understand and maintain your code.\n\n**Python Code Example**\n\nHere's another example of a function that calculates the area of a rectangle:\n```python\ndef calculate_area(length, width):\n    return length * width\n```\nThis function takes two parameters, `length` and `width`, and returns their product. You can call this function with any two numbers and it will return the result.\n\nFor example:\n```python\narea = calculate_area(4, 5)\nprint(area)  # Output: 20\n```",
+        "last_feedback": "Verifier feedback: PASS\nReason: The tutor provides a clear and concise explanation of what a function is in Python, including its purpose, example, and usage. The explanation is easy to understand for beginners, and the code example demonstrates the function's functionality effectively. The tutor also correctly identifies when functions are useful.\nNames feedback: No forbidden names found in the question.\nTopic feedback: Requested topics are mentioned.\nQuality feedback: No structural problems detected.\nLogic feedback: Not a while-loop question.",
+        "duration_seconds": 4.59
+    },
+    {
+        "test_id": 5,
+        "question": "What is the difference between a list and a tuple?",
+        "completed": true,
+        "accepted": true,
+        "revised": false,
+        "first_attempt_passed": true,
+        "keyword_coverage": 100.0,
+        "while_logic_result": null,
+        "while_logic_feedback": "Not a while-loop question.",
+        "final_answer": "**Difference between a List and a Tuple**\n\nA list and a tuple are two types of data structures in Python. The main difference between them is how they can be modified after they are created.\n\n**List:**\nA list is a mutable data structure, which means it can be changed after it is created. Lists are created using square brackets `[]` and are defined using the `list()` function. Lists can be modified by adding, removing, or changing elements.\n\n**Tuple:**\nA tuple, on the other hand, is an immutable data structure, which means it cannot be changed once it is created. Tuples are created using parentheses `()` and are defined using the `tuple()` function. Tuples are immutable, which means their contents cannot be modified.\n\n**Example:**\n\n```python\nmy_list = [1, 2, 3]\nmy_tuple = (1, 2, 3)\n\n# Modifying a list\nmy_list.append(4)\nprint(my_list)  # Output: [1, 2, 3, 4]\n\n# Modifying a tuple\ntry:\n    my_tuple = (1, 2, 3, 4)\nexcept TypeError:\n    print(\"Tuples are immutable!\")\n```\n\nIn this example, we create a list and a tuple, and then modify the list by appending a new element. We also try to modify the tuple, but this raises a `TypeError` because tuples are immutable.",
+        "last_feedback": "Verifier feedback: PASS\n\nNames feedback: No forbidden names found in the question.\nTopic feedback: Requested topics are mentioned.\nQuality feedback: No structural problems detected.\nLogic feedback: Not a while-loop question.",
+        "duration_seconds": 3.21
+    }
+]

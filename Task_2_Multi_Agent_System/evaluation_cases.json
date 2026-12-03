@@ -1,0 +1,49 @@
+
+[
+  {
+    "id": 1,
+    "question": "What is a variable in Python?",
+    "expected_keywords": [
+      "variable",
+      "value",
+      "python"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "What is a for loop in Python?",
+    "expected_keywords": [
+      "for",
+      "loop",
+      "range"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "What is a while loop in Python?",
+    "expected_keywords": [
+      "while",
+      "condition",
+      "loop"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "What is a function in Python?",
+    "expected_keywords": [
+      "function",
+      "def",
+      "return"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What is the difference between a list and a tuple?",
+    "expected_keywords": [
+      "list",
+      "tuple",
+      "mutable",
+      "immutable"
+    ]
+  }
+]

@@ -16,8 +16,9 @@ __pycache__/
 runs/
 *.pt
 
-# Multi-Agent System memory
+# Multi-Agent System local data
 Task_2_Multi_Agent_System/memory.json
+Task_2_Multi_Agent_System/monitoring.jsonl
 
 # Local dependency backup
 old_requirements.txt

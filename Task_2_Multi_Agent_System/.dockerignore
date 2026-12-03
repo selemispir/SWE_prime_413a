@@ -1,0 +1,14 @@
+
+__pycache__/
+*.pyc
+.DS_Store
+
+.venv/
+.venv_new/
+
+memory.json
+monitoring.jsonl
+evaluation_results.json
+
+.env
+.env.*

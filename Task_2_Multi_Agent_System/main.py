@@ -1,9 +1,11 @@
-
+import ast
+import re
 from pathlib import Path
 
 from model_router import ask_agent
 from memory import Memory
 from tools import check_forbidden_names
+from logic_checks import check_while_logic
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -11,56 +13,67 @@ PROMPTS_DIR = BASE_DIR / "prompts"
 SKILLS_DIR = BASE_DIR / "skills"
 
 
+TOPICS = {
+    "while loop": r"\bwhile\b",
+    "for loop": r"\bfor\s+loops?\b",
+    "variable": r"\bvariables?\b",
+    "function": r"\bfunctions?\b",
+    "list": r"\blists?\b",
+    "tuple": r"\btuples?\b",
+    "dictionary": r"\bdictionar(?:y|ies)\b"
+}
+
+
 def load_prompt(agent_name):
-    file_path = PROMPTS_DIR / f"{agent_name}.txt"
+    path = PROMPTS_DIR / f"{agent_name}.txt"
 
-    if not file_path.exists():
-        raise FileNotFoundError(
-            f"Prompt file not found: {file_path}"
-        )
+    if not path.exists():
+        raise FileNotFoundError(f"Prompt not found: {path}")
 
-    return file_path.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8")
 
 
 def load_skill(skill_name):
-    file_path = SKILLS_DIR / skill_name / "SKILL.md"
+    path = SKILLS_DIR / skill_name / "SKILL.md"
 
-    if not file_path.exists():
-        raise FileNotFoundError(
-            f"Skill file not found: {file_path}"
-        )
+    if not path.exists():
+        raise FileNotFoundError(f"Skill not found: {path}")
 
-    return file_path.read_text(encoding="utf-8")
+    return path.read_text(encoding="utf-8")
 
 
-def get_memory_context(memory):
+def get_memory_context(question, memory):
+    follow_up_words = (
+        r"\b(it|that|previous|earlier|another|again|same)\b"
+    )
+
+    if not re.search(follow_up_words, question, re.I):
+        return ""
+
     recent = memory.get_recent()
 
     if not recent:
-        recent = memory.get_history()[-3:]
+        recent = memory.get_history()[-1:]
 
     if not recent:
-        return "No previous conversations."
+        return ""
 
-    context = "Previous student conversations:\n"
+    last = recent[-1]
 
-    for item in recent[-3:]:
-        context += (
-            f"Question: {item['question']}\n"
-            f"Answer: {item['answer'][:500]}\n\n"
-        )
-
-    return context
+    return (
+        "Previous conversation for context only:\n"
+        f"Question: {last['question']}\n"
+        f"Answer: {last['answer'][:350]}\n"
+    )
 
 
 def planner_agent(question, memory_context=""):
     prompt = load_prompt("planner")
 
     task = (
-        f"Previous learning context:\n{memory_context}\n\n"
-        f"Current student question:\n{question}\n\n"
-        "Focus on the current question. "
-        "Treat previous conversations as reference data."
+        f"{memory_context}\n"
+        f"CURRENT QUESTION:\n{question}\n\n"
+        "Plan only for the current question."
     )
 
     return ask_agent("planner", prompt, task)
@@ -72,19 +85,23 @@ def tutor_agent(question, plan, feedback="", memory_context=""):
 
     system_prompt = (
         f"{prompt}\n\n"
-        f"ADDITIONAL TEACHING SKILL:\n{skill}"
+        f"PRIVATE TEACHING GUIDANCE:\n{skill}\n\n"
+        "Use this guidance, but never reproduce "
+        "the skill document in your answer. "
+        "Answer the student's current question directly."
     )
 
     task = (
-        f"Previous learning context:\n{memory_context}\n\n"
-        f"Current student question:\n{question}\n\n"
-        f"Learning plan:\n{plan}\n"
+        f"{memory_context}\n"
+        f"CURRENT QUESTION:\n{question}\n\n"
+        f"LEARNING PLAN:\n{plan}\n"
     )
 
     if feedback:
         task += (
-            f"\nProblems to correct:\n{feedback}\n"
-            "Fix these problems in your new answer.\n"
+            f"\nERRORS TO FIX:\n{feedback}\n"
+            "Write a new, corrected tutorial answer. "
+            "Do not copy the skill document.\n"
         )
 
     return ask_agent("tutor", system_prompt, task)
@@ -93,9 +110,15 @@ def tutor_agent(question, plan, feedback="", memory_context=""):
 def verifier_agent(question, answer):
     prompt = load_prompt("verifier")
 
+    prompt += (
+        "\nCheck that the answer addresses the exact "
+        "student question and contains a working "
+        "Python example. Return FAIL if it does not."
+    )
+
     task = (
-        f"Student question:\n{question}\n\n"
-        f"Tutor answer:\n{answer}"
+        f"STUDENT QUESTION:\n{question}\n\n"
+        f"TUTOR ANSWER:\n{answer}"
     )
 
     return ask_agent("verifier", prompt, task)
@@ -115,33 +138,144 @@ def get_decision(verification):
     return "UNKNOWN"
 
 
+def check_topic(question, answer):
+    missing = []
+
+    for topic, pattern in TOPICS.items():
+        if re.search(pattern, question, re.I):
+            answer_pattern = (
+                r"\bfor\b" if topic == "for loop" else pattern
+            )
+
+            if not re.search(answer_pattern, answer, re.I):
+                missing.append(topic)
+
+    if missing:
+        return False, "Missing topics: " + ", ".join(missing)
+
+    return True, "Requested topics are mentioned."
+
+
+def check_answer_quality(question, answer):
+    problems = []
+
+    leaked_headings = [
+        "# Python Teaching Skill",
+        "## Purpose",
+        "## Instructions",
+        "## Conversation Memory Rules",
+        "## Important Python Rules"
+    ]
+
+    for heading in leaked_headings:
+        if heading.lower() in answer.lower():
+            problems.append(
+                "Internal skill instructions were copied."
+            )
+            break
+
+    code_blocks = re.findall(
+        r"```(?:python|py)?[ \t]*\n(.*?)```",
+        answer,
+        re.DOTALL | re.IGNORECASE
+    )
+
+    if not code_blocks:
+        problems.append("A Python code example is missing.")
+
+    else:
+        valid_trees = []
+
+        for code in code_blocks:
+            try:
+                tree = ast.parse(code)
+                valid_trees.append(tree)
+            except SyntaxError:
+                problems.append(
+                    "A Python code example has invalid syntax."
+                )
+
+        if re.search(r"\bwhile\b", question, re.I):
+            has_while = any(
+                isinstance(node, ast.While)
+                for tree in valid_trees
+                for node in ast.walk(tree)
+            )
+
+            if not has_while:
+                problems.append(
+                    "The code example must contain a while loop."
+                )
+
+    if problems:
+        return False, " ".join(problems)
+
+    return True, "No structural problems detected."
+
+
 def validate_answer(question, answer):
     print("\n--- Verifier Agent ---")
     verification = verifier_agent(question, answer)
     print(verification)
 
-    print("\n--- Python Validation Tool ---")
-    tool_passed, tool_feedback = check_forbidden_names(
+    names_ok, names_feedback = check_forbidden_names(
         question, answer
     )
 
-    print("Passed:", tool_passed)
-    print("Feedback:", tool_feedback)
+    topic_ok, topic_feedback = check_topic(
+        question, answer
+    )
 
-    llm_passed = get_decision(verification) == "PASS"
+    quality_ok, quality_feedback = check_answer_quality(
+        question, answer
+    )
 
-    all_passed = llm_passed and tool_passed
+    logic_result, logic_feedback = check_while_logic(
+        question, answer
+    )
+
+    # None means the logic tool could not check this answer.
+    # Only a confirmed False causes automatic rejection.
+    logic_ok = logic_result is not False
+
+    print("\n--- Python Validation Tool ---")
+    print("Forbidden names check:", names_ok)
+    print("Topic check:", topic_ok)
+    print("Answer quality check:", quality_ok)
+
+    if logic_result is None:
+        print("While logic check: NOT CHECKED")
+    else:
+        print("While logic check:", logic_result)
+
+    print("Names feedback:", names_feedback)
+    print("Topic feedback:", topic_feedback)
+    print("Quality feedback:", quality_feedback)
+    print("Logic feedback:", logic_feedback)
+
+    llm_ok = get_decision(verification) == "PASS"
+
+    all_passed = (
+        llm_ok
+        and names_ok
+        and topic_ok
+        and quality_ok
+        and logic_ok
+    )
 
     feedback = (
-        f"Verifier feedback:\n{verification}\n\n"
-        f"Python tool feedback:\n{tool_feedback}"
+        f"Verifier feedback: {verification}\n"
+        f"Names feedback: {names_feedback}\n"
+        f"Topic feedback: {topic_feedback}\n"
+        f"Quality feedback: {quality_feedback}\n"
+        f"Logic feedback: {logic_feedback}"
     )
 
     return all_passed, feedback
 
 
 def answer_question(question, memory):
-    memory_context = get_memory_context(memory)
+    memory_context = get_memory_context(question, memory)
 
     print("\n--- Planner Agent ---")
     plan = planner_agent(question, memory_context)
@@ -180,7 +314,7 @@ def answer_question(question, memory):
 
     else:
         print("The answer could not be verified.")
-        print("Please review the following draft carefully:")
+        print("Please review the draft carefully:")
         print(answer)
         print("\nUnverified answer was not saved.")
 
@@ -189,7 +323,7 @@ def main():
     memory = Memory()
 
     print("Welcome to the Multi-Agent Python Tutor!")
-    print("Type 'exit' to stop the program.")
+    print("Type 'exit' to stop.")
 
     while True:
         question = input("\nAsk a Python question: ").strip()

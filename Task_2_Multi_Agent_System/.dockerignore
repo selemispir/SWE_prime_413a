@@ -8,6 +8,7 @@ __pycache__/
 
 memory.json
 monitoring.jsonl
+monitoring_alerts.jsonl
 evaluation_results.json
 
 .env

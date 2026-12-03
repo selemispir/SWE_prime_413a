@@ -1,3 +1,4 @@
+
 import ast
 import re
 from pathlib import Path
@@ -6,11 +7,13 @@ from model_router import ask_agent
 from memory import Memory
 from tools import check_forbidden_names
 from logic_checks import check_while_logic
+from monitoring import workflow_trace
 
 
 BASE_DIR = Path(__file__).resolve().parent
 PROMPTS_DIR = BASE_DIR / "prompts"
 SKILLS_DIR = BASE_DIR / "skills"
+SOUL_FILE = BASE_DIR / "SOUL.md"
 
 
 TOPICS = {
@@ -40,6 +43,15 @@ def load_skill(skill_name):
         raise FileNotFoundError(f"Skill not found: {path}")
 
     return path.read_text(encoding="utf-8")
+
+
+def load_soul():
+    if not SOUL_FILE.exists():
+        raise FileNotFoundError(
+            f"Agent identity file not found: {SOUL_FILE}"
+        )
+
+    return SOUL_FILE.read_text(encoding="utf-8")
 
 
 def get_memory_context(question, memory):
@@ -82,13 +94,17 @@ def planner_agent(question, memory_context=""):
 def tutor_agent(question, plan, feedback="", memory_context=""):
     prompt = load_prompt("tutor")
     skill = load_skill("python_teaching")
+    soul = load_soul()
 
     system_prompt = (
         f"{prompt}\n\n"
+        f"AGENT IDENTITY AND CORE PRINCIPLES:\n{soul}\n\n"
         f"PRIVATE TEACHING GUIDANCE:\n{skill}\n\n"
-        "Use this guidance, but never reproduce "
-        "the skill document in your answer. "
-        "Answer the student's current question directly."
+        "Follow the agent identity and teaching guidance. "
+        "Do not copy the SOUL or SKILL documents "
+        "into your final answer. "
+        "Answer the student's current question directly. "
+        "Use simple English and correct Python examples."
     )
 
     task = (
@@ -101,7 +117,7 @@ def tutor_agent(question, plan, feedback="", memory_context=""):
         task += (
             f"\nERRORS TO FIX:\n{feedback}\n"
             "Write a new, corrected tutorial answer. "
-            "Do not copy the skill document.\n"
+            "Do not copy internal documents.\n"
         )
 
     return ask_agent("tutor", system_prompt, task)
@@ -164,13 +180,16 @@ def check_answer_quality(question, answer):
         "## Purpose",
         "## Instructions",
         "## Conversation Memory Rules",
-        "## Important Python Rules"
+        "## Important Python Rules",
+        "# SOUL.md",
+        "## 1. Identity",
+        "## 11. Agent Philosophy"
     ]
 
     for heading in leaked_headings:
         if heading.lower() in answer.lower():
             problems.append(
-                "Internal skill instructions were copied."
+                "Internal agent instructions were copied."
             )
             break
 
@@ -234,8 +253,6 @@ def validate_answer(question, answer):
         question, answer
     )
 
-    # None means the logic tool could not check this answer.
-    # Only a confirmed False causes automatic rejection.
     logic_ok = logic_result is not False
 
     print("\n--- Python Validation Tool ---")
@@ -274,7 +291,7 @@ def validate_answer(question, answer):
     return all_passed, feedback
 
 
-def answer_question(question, memory):
+def run_question_workflow(question, memory):
     memory_context = get_memory_context(question, memory)
 
     print("\n--- Planner Agent ---")
@@ -317,6 +334,14 @@ def answer_question(question, memory):
         print("Please review the draft carefully:")
         print(answer)
         print("\nUnverified answer was not saved.")
+
+
+def answer_question(question, memory):
+    with workflow_trace() as trace_id:
+        print("\n--- Workflow Trace ---")
+        print("Trace ID:", trace_id)
+
+        run_question_workflow(question, memory)
 
 
 def main():

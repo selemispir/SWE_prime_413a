@@ -1,10 +1,14 @@
-
 #!/bin/sh
 set -eu
 
-# Keep memory and monitoring files in Docker volume.
+# Persistent memory
 ln -sfn /data/memory.json /app/memory.json
+
+# Persistent monitoring logs
 ln -sfn /data/monitoring.jsonl /app/monitoring.jsonl
 
-# Start the requested command.
+# Persistent alerts
+ln -sfn /data/monitoring_alerts.jsonl /app/monitoring_alerts.jsonl
+
+# Start application
 exec "$@"

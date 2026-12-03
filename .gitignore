@@ -19,6 +19,7 @@ runs/
 # Multi-Agent System local data
 Task_2_Multi_Agent_System/memory.json
 Task_2_Multi_Agent_System/monitoring.jsonl
+Task_2_Multi_Agent_System/monitoring_alerts.jsonl
 
 # Local dependency backup
 old_requirements.txt

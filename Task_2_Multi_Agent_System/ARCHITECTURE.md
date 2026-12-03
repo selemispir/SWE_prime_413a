@@ -3,23 +3,36 @@
 
 ## 1. Project Overview
 
-This project is a local multi-agent tutoring system.
+Multi-Agent Python Tutor is a local AI system
+designed to help beginner students learn Python.
 
-The system helps beginner students learn Python.
-It uses three language models through Ollama.
+The system uses three different language models,
+each with a specific responsibility.
 
-The agents work together to create, explain,
-and verify educational answers.
+The main workflow is:
 
-## 2. Agents and Models
+Student Question
+-> Planner
+-> Tutor
+-> Verifier and Validation Tools
+-> Final Answer
 
-| Agent | Model | Responsibility |
-|---|---|---|
-| Planner | Qwen3 1.7B | Creates a learning plan |
-| Tutor | Llama 3.2 1B | Explains Python topics |
-| Verifier | Gemma 3 1B | Reviews the answer |
+If validation fails, the Tutor can revise
+its answer once.
 
-The models are selected by model_router.py.
+## 2. Technologies
+
+| Technology | Purpose |
+|---|---|
+| Python 3.13 | Application |
+| Ollama | Local LLM inference |
+| Qwen3 1.7B | Planner Agent |
+| Llama 3.2 1B | Tutor Agent |
+| Gemma 3 1B | Verifier Agent |
+| Docker | Isolated Python environment |
+| JSON | Application memory |
+| JSONL | Monitoring and alert logs |
+| Mermaid | Architecture diagrams |
 
 ## 3. C4 Level 1 — System Context
 
@@ -30,67 +43,159 @@ flowchart TD
     Ollama["Local Ollama Service"]
 
     Student -->|"Python question"| System
-    System -->|"Final answer"| Student
-    System <-->|"Model requests and responses"| Ollama
+    System -->|"Answer or warning"| Student
+
+    System -->|"LLM requests"| Ollama
+    Ollama -->|"LLM responses"| System
 ```
 
-The student interacts with the system through
-a terminal application.
+The student interacts with the application
+through a terminal interface.
 
-Ollama runs the language models locally.
+The application sends requests to Ollama,
+which runs the three local language models.
 
-## 4. C4 Level 2 — Containers and Components
+## 4. C4 Level 2 — Container Diagram
+
+```mermaid
+flowchart TD
+    Student["Student"]
+
+    subgraph Docker["Docker Environment"]
+        App["Python Application"]
+    end
+
+    subgraph Host["Host Computer"]
+        Ollama["Ollama Service"]
+
+        Qwen["Qwen3 1.7B"]
+        Llama["Llama 3.2 1B"]
+        Gemma["Gemma 3 1B"]
+
+        Ollama --- Qwen
+        Ollama --- Llama
+        Ollama --- Gemma
+    end
+
+    subgraph Storage["Docker Named Volume"]
+        Memory["memory.json"]
+        Logs["monitoring.jsonl"]
+        Alerts["monitoring_alerts.jsonl"]
+    end
+
+    Student <--> App
+    App <-->|"host.docker.internal:11434"| Ollama
+
+    App <--> Memory
+    App --> Logs
+    App --> Alerts
+```
+
+The Python application runs inside Docker.
+
+Ollama remains on the host computer.
+
+The application communicates with Ollama
+through the host.docker.internal address
+in the tested Docker Desktop environment.
+
+The Docker named volume is configured
+to preserve memory, monitoring, and alert files.
+
+Memory and monitoring persistence were tested.
+Alert persistence was verified in a separate Docker container run (2 alert records).
+
+## 5. C4 Level 3 — Component Diagram
 
 ```mermaid
 flowchart TD
     User["Student"]
-    Main["Python Application - main.py"]
+    Main["main.py"]
 
     Planner["Planner Agent"]
     Tutor["Tutor Agent"]
     Verifier["Verifier Agent"]
 
-    Router["Model Router"]
-    Ollama["Ollama Local Models"]
+    Router["model_router.py"]
+    Monitor["monitoring.py"]
+    Ollama["Ollama"]
 
-    Prompts["System Prompt Files"]
-    Skills["Python Teaching Skill"]
+    Validation["Python Validation Tools"]
+    Logic["logic_checks.py"]
 
-    Tools["Python Validation Tools"]
-    Memory["Memory - JSON"]
-    Logs["Monitoring - JSONL"]
+    Memory["memory.py"]
+    Prompts["prompts/"]
+    Skill["skills/python_teaching/SKILL.md"]
 
     User --> Main
 
+    Main --> Memory
     Main --> Planner
+
+    Planner --> Main
     Main --> Tutor
+
+    Tutor --> Main
     Main --> Verifier
+
+    Verifier --> Main
+
+    Main --> Validation
+    Validation --> Logic
+
+    Main -->|"Optional revision"| Tutor
 
     Planner --> Router
     Tutor --> Router
     Verifier --> Router
 
-    Router <--> Ollama
+    Router --> Monitor
+    Monitor --> Ollama
 
-    Prompts --> Planner
-    Prompts --> Tutor
-    Prompts --> Verifier
+    Prompts -.-> Planner
+    Prompts -.-> Tutor
+    Prompts -.-> Verifier
 
-    Skills --> Tutor
-
-    Main --> Tools
-    Main <--> Memory
-    Router --> Logs
-
-    Main --> User
+    Skill -.-> Tutor
 ```
 
-The main.py file controls the workflow.
+### Component Responsibilities
 
-The model router chooses the model for each agent.
-Monitoring records model-call information.
+**main.py**
 
-## 5. Sequence Diagram
+Controls the workflow, validation,
+revision attempts, and user interaction.
+
+**model_router.py**
+
+Maps each agent role to a local model.
+
+The current router uses static model selection.
+
+**memory.py**
+
+Manages recent conversations and
+persistent question-answer history.
+
+**monitoring.py**
+
+Records model-call duration, status,
+trace identifiers, and alerts.
+
+**logic_checks.py**
+
+Checks selected numerical explanations
+of Python while-loop conditions.
+
+**prompts/**
+
+Contains separate agent instructions.
+
+**skills/**
+
+Contains reusable teaching guidelines.
+
+## 6. Sequence Diagram
 
 ```mermaid
 sequenceDiagram
@@ -100,134 +205,339 @@ sequenceDiagram
     participant Planner
     participant Tutor
     participant Verifier
-    participant Tools as Validation Tools
+    participant Tools as Python Tools
 
     Student->>App: Ask Python question
-    App->>Memory: Retrieve relevant history
-    Memory-->>App: Previous context
 
-    App->>Planner: Create learning plan
+    App->>App: Create Trace ID
+    App->>Memory: Retrieve relevant context
+    Memory-->>App: Context
+
+    App->>Planner: Question and context
     Planner-->>App: Learning plan
 
     App->>Tutor: Question and plan
     Tutor-->>App: Draft answer
 
-    App->>Verifier: Review answer
+    App->>Verifier: Verify answer
     Verifier-->>App: PASS or FAIL
 
-    App->>Tools: Check answer
+    App->>Tools: Validate answer
     Tools-->>App: Validation results
 
     alt All checks pass
-        App->>Memory: Save answer
+        App->>Memory: Save accepted answer
         App-->>Student: Final answer
-    else A check fails
+    else At least one check fails
         App->>Tutor: Feedback and revision request
         Tutor-->>App: Revised answer
 
-        App->>Verifier: Review revised answer
+        App->>Verifier: Verify revised answer
         Verifier-->>App: PASS or FAIL
 
         App->>Tools: Validate revised answer
         Tools-->>App: Validation results
 
         alt All checks pass
-            App->>Memory: Save answer
+            App->>Memory: Save accepted answer
             App-->>Student: Final answer
-        else Verification fails again
-            App-->>Student: Unverified draft with warning
+        else Checks fail again
+            App-->>Student: Unverified draft and warning
         end
     end
 ```
 
-## 6. Memory
+The system supports one revision attempt.
 
-Short-term memory stores recent interactions
-during the current program session.
+An answer is stored only when it passes
+the implemented validation checks.
 
-Long-term memory stores interactions in memory.json.
+## 7. Memory Architecture
 
-The application uses previous conversations
-when it detects a follow-up question.
+The project uses short-term and long-term memory.
 
-Only answers that pass the implemented checks
-are saved to memory.
+### Short-Term Memory
 
-## 7. Verification Tools
+Keeps recent interactions during the
+current application session.
 
-The project uses two verification approaches.
+### Long-Term Memory
+
+Stores accepted questions and answers
+in memory.json.
+
+### Retrieval
+
+Previous conversation context is used
+for selected follow-up questions.
+
+This is a simple retrieval mechanism.
+
+It does not use embeddings, vector search,
+or semantic similarity.
+
+## 8. Verification Architecture
+
+The system combines two approaches.
 
 ### LLM-Based Verification
 
-Gemma 3 reviews the Tutor's answer and
-returns PASS or FAIL.
+Gemma 3 evaluates the Tutor's answer
+and returns PASS or FAIL.
 
 ### Rule-Based Verification
 
 Python tools check:
 
-- Forbidden variable names
-- Requested topics
-- Python syntax in code examples
-- Basic answer structure
-- Some numerical while-loop explanations
+- Certain forbidden variable names
+- Requested topic keywords
+- Presence of Python code examples
+- Python syntax using AST
+- Selected internal instruction headings
+- Selected while-loop condition explanations
 
-These checks have limitations.
-They cannot guarantee that every answer is correct.
+### Verification Limitations
 
-The Tutor can revise an answer once
-after a failed verification.
+A PASS decision does not guarantee
+factual correctness.
 
-## 8. Monitoring
+AST parsing checks syntax but does not
+execute generated Python code.
 
-The monitoring system records:
+Some condition explanations cannot be checked.
+In these cases, the logic tool returns
+NOT CHECKED.
 
-- Timestamp
-- Agent name
-- Model name
-- Response duration
-- Technical success or error status
+The current workflow does not automatically
+reject every NOT CHECKED result.
 
-Monitoring results are stored in monitoring.jsonl.
+## 9. Observability Architecture
 
-The monitoring system measures model execution,
-not factual correctness.
+The project provides lightweight monitoring,
+tracing, and file-based alerting.
 
-## 9. Evaluation
+### 9.1 Metrics
 
-The evaluation system uses five beginner
-Python questions.
+The monitoring system records model-call
+duration and technical success or failure.
 
-It measures:
+These records can be summarized to calculate:
 
+- Number of calls per agent
+- Average response duration
+- Technical success rate
+- Technical error count
+
+Evaluation scripts separately calculate:
+
+- Workflow acceptance rate
 - Keyword coverage
-- Verifier decisions
-- Response duration
+- Revision count
+- Evaluation duration
 
-The initial evaluation produced:
+These metrics do not directly measure
+factual accuracy.
 
-- 5 completed tests
-- 4 Verifier PASS results
-- 100% average keyword coverage
+### 9.2 Logs
 
-These are preliminary results, not a
-guarantee of technical accuracy.
+The system writes records to:
 
-## 10. Current Limitations
+monitoring.jsonl
 
-- LLM verification can miss factual mistakes.
-- Some logic checks do not support all explanations.
-- Memory uses JSON rather than a database.
-- The system has a maximum of one revision attempt.
-- The agent workflow currently runs sequentially.
-- Docker deployment is not yet implemented.
-- Advanced tracing and alerting are not yet implemented.
+Each monitored model call produces
+a structured JSON record.
 
-## 11. Planned Improvements
+### 9.3 Tracing
 
-- Docker containerization
-- More evaluation test cases
-- Better memory retrieval
-- More advanced monitoring and tracing
-- Improved automated validation
-- More reliable agent orchestration
+Each student question receives a trace_id.
+
+Planner, Tutor, and Verifier calls belonging
+to the same question share this trace_id.
+
+Each model call receives a separate span_id.
+
+Example:
+
+Trace ID: cb3aadd99dc7
+
+| Agent | Model | Duration |
+|---|---|---|
+| Planner | qwen3:1.7b | 1.646 s |
+| Tutor | llama3.2:1b | 1.660 s |
+| Verifier | gemma3:1b | 0.794 s |
+
+These values came from a successful local test.
+
+The implementation provides trace correlation
+but not a full distributed tracing platform.
+
+### 9.4 Alerting
+
+Two alert types are implemented.
+
+**Error Alert**
+
+Created when a monitored model call
+raises an exception.
+
+**Slow Response Alert**
+
+Created when an individual model call
+takes more than 10 seconds.
+
+Alerts are written to:
+
+monitoring_alerts.jsonl
+
+The current system stores alerts locally.
+
+It does not send notifications by
+email, Telegram, or other services.
+
+## 10. Monitoring and Tracing Flow
+
+```mermaid
+flowchart TD
+    Request["Student Question"]
+
+    Trace["Create Workflow Trace ID"]
+
+    Planner["Planner Model Call"]
+    Tutor["Tutor Model Call"]
+    Verifier["Verifier Model Call"]
+
+    Monitor["Monitoring Wrapper"]
+
+    Logs["monitoring.jsonl"]
+    Alerts["monitoring_alerts.jsonl"]
+
+    Request --> Trace
+
+    Trace --> Planner
+    Trace --> Tutor
+    Trace --> Verifier
+
+    Planner --> Monitor
+    Tutor --> Monitor
+    Verifier --> Monitor
+
+    Monitor --> Logs
+
+    Monitor -->|"Error or slow call"| Alerts
+```
+
+The monitoring wrapper records one
+structured event for each model call.
+
+The trace ID connects related events.
+
+## 11. Docker Architecture
+
+The Docker image contains:
+
+- Python application
+- Agent prompts
+- Teaching skill files
+- Validation tools
+- Monitoring code
+- Python dependencies
+
+The container runs as a non-root user.
+
+Ollama runs outside the container.
+
+The named Docker volume stores application data.
+
+The docker-entrypoint.sh script creates links
+between application data files and /data.
+
+This avoids losing the stored files when
+a temporary container is removed.
+
+## 12. Evaluation
+
+The project includes five beginner Python
+evaluation questions.
+
+### Initial Evaluation
+
+- Total tests: 5
+- Verifier PASS: 4
+- Average keyword coverage: 100%
+
+### Full Workflow Evaluation
+
+- Total tests: 5
+- Completed: 5
+- Accepted answers: 5
+- Acceptance rate: 100%
+- Tests requiring revision: 3
+- Average keyword coverage: 100%
+- Average duration: 4.03 seconds
+
+The acceptance rate measures whether
+answers passed the implemented checks.
+
+It is not a factual accuracy score.
+
+The two evaluations used different
+acceptance criteria.
+
+## 13. Testing
+
+The system includes automated workflow tests.
+
+The tests cover:
+
+1. Correct answer acceptance
+2. Revision after missing code
+3. Rejection of unverified answers
+4. Exit command behavior
+
+All four workflow tests passed
+in the latest local test.
+
+These tests use mocked model responses.
+
+## 14. Current Limitations
+
+- LLM verification may miss factual mistakes.
+- Some Python logic checks are incomplete.
+- Model routing is static.
+- Memory retrieval is simple.
+- There is only one revision attempt.
+- The evaluation dataset is small.
+- Tracing is application-level.
+- Alerts are stored locally.
+- External alert delivery is not implemented.
+- Ollama runs outside Docker.
+- Full factual accuracy is not established.
+
+## 15. Future Improvements
+
+Possible improvements include:
+
+- More comprehensive evaluation datasets
+- Additional deterministic validation rules
+- Safer execution tests for code examples
+- Dynamic model routing
+- Semantic memory retrieval
+- OpenTelemetry-based distributed tracing
+- External alert delivery
+- Improved monitoring dashboards
+
+## 16. Conclusion
+
+Multi-Agent Python Tutor integrates three
+local language models in one workflow.
+
+The system uses planning, teaching,
+verification, memory, validation,
+monitoring, tracing, and basic alerting.
+
+Docker provides an isolated application
+environment and persistent data storage.
+
+The project demonstrates the benefits
+of agent collaboration while also showing
+the limitations of LLM-generated answers.

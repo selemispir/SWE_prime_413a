@@ -5,7 +5,7 @@ from ultralytics import YOLO
 model = YOLO("yolo11n.pt")
 
 
-video = "04_video_processing/test_video.mp4"
+video = "Task_1/Part_1_AI_ML/04_video_processing/test_video.mp4"
 
 
 results = model.predict(source=video, conf=0.3, verbose=False)

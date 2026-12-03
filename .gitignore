@@ -1,6 +1,27 @@
 
+# Python virtual environments
 .venv/
+.venv_new/
+venv/
+
+# Python cache
 __pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS
 .DS_Store
+
+# AI model files and outputs
 runs/
 *.pt
+
+# Multi-Agent System memory
+Task_2_Multi_Agent_System/memory.json
+
+# Local dependency backup
+old_requirements.txt
+
+# Environment variables and secrets
+.env
+.env.*

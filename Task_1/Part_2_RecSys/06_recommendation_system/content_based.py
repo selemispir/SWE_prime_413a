@@ -5,7 +5,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 # Load movie dataset
 movies = pd.read_csv(
-    "06_recommendation_system/ml-latest-small/movies.csv"
+    "Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/movies.csv"
 )
 
 # Convert movie genres into numbers

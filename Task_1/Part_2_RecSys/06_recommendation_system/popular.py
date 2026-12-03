@@ -2,8 +2,8 @@
 import pandas as pd
 
 # Load datasets
-movies = pd.read_csv("06_recommendation_system/ml-latest-small/movies.csv")
-ratings = pd.read_csv("06_recommendation_system/ml-latest-small/ratings.csv")
+movies = pd.read_csv("Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/movies.csv")
+ratings = pd.read_csv("Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/ratings.csv")
 
 # Calculate average rating and number of ratings
 popular = ratings.groupby("movieId")["rating"].agg(

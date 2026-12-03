@@ -3,8 +3,8 @@ import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 
 # Load datasets
-movies = pd.read_csv("06_recommendation_system/ml-latest-small/movies.csv")
-ratings = pd.read_csv("06_recommendation_system/ml-latest-small/ratings.csv")
+movies = pd.read_csv("Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/movies.csv")
+ratings = pd.read_csv("Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/ratings.csv")
 
 # Create user-movie rating table
 rating_table = ratings.pivot_table(

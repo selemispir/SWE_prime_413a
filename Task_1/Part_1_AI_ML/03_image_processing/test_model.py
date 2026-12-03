@@ -8,7 +8,7 @@ from keras.utils import load_img, img_to_array
 model = MobileNetV2(weights="imagenet")
 
 # Load image
-image = load_img("03_image_processing/dog.jpg", target_size=(224, 224))
+image = load_img("Task_1/Part_1_AI_ML/03_image_processing/dog.jpg", target_size=(224, 224))
 image = img_to_array(image)
 image = np.expand_dims(image, axis=0)
 image = preprocess_input(image)

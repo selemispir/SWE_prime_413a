@@ -5,7 +5,7 @@ import time
 
 # Load datasets
 ratings = pd.read_csv(
-    "06_recommendation_system/ml-latest-small/ratings.csv"
+    "Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/ratings.csv"
 )
 
 # Split ratings into train and test data

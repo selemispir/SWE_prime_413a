@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 
 # Load datasets
-path = "06_recommendation_system/ml-latest-small/"
+path = "Task_1/Part_2_RecSys/06_recommendation_system/ml-latest-small/"
 
 movies = pd.read_csv(path + "movies.csv")
 ratings = pd.read_csv(path + "ratings.csv")

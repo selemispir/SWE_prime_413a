@@ -10,7 +10,7 @@ reference = "And so my fellow Americans ask not what your country can do for you
 
 # Convert audio to text
 result = model.transcribe(
-    "02_audio_processing/jfk.flac",
+    "Task_1/Part_1_AI_ML/02_audio_processing/jfk.flac",
     fp16=False
 )
 
